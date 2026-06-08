@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Precipitation Reactions Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:#0F6E56;min-height:100vh;display:flex;flex-direction:column}
+#bar{display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(0,0,0,0.15);flex-shrink:0}
+#prog-wrap{flex:1;height:6px;background:rgba(255,255,255,0.3);border-radius:3px;overflow:hidden}
+#prog{height:100%;width:0%;background:#fff;border-radius:3px;transition:width .3s}
+#lv{background:rgba(0,0,0,0.2);color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap}
+#teacher-toggle{background:rgba(0,0,0,0.18);color:#fff;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+#quiz-view{flex:1;display:flex;flex-direction:column}
+#retry-bar{background:#c0392b;color:#fff;font-size:13px;font-weight:600;text-align:center;padding:6px;display:none}
+#stage{flex:1;padding:12px;display:flex;justify-content:center;align-items:flex-start}
+#card{background:#fff;border-radius:16px;width:100%;max-width:480px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.18)}
+#qhead{padding:22px 18px 14px;text-align:center}
+#badge{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+.bsol{background:#E1F5EE;color:#0F6E56}
+.bpred{background:#EEF2FF;color:#3730A3}
+.bcol{background:#FEF3E2;color:#854F0B}
+.bform{background:#EEEDFE;color:#3C3489}
+.bchal{background:#FCE7F3;color:#9D174D}
+#qtext{font-size:21px;font-weight:700;color:#111;line-height:1.3}
+#qsub{font-size:12px;color:#999;margin-top:5px}
+#grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#d0d0d0;border-top:2px solid #d0d0d0}
+.opt{background:#f0f0f0;padding:18px 12px;display:flex;align-items:flex-start;gap:8px;min-height:90px;cursor:pointer}
+.opt:active{background:#e0e0e0}
+.opt.ok{background:#d4edda}.opt.bad{background:#f8d7da}.opt.show{background:#d4edda}
+.num{width:20px;height:20px;border-radius:4px;background:#ccc;color:#555;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.opt.ok .num,.opt.show .num{background:#28a745;color:#fff}
+.opt.bad .num{background:#dc3545;color:#fff}
+.txt{font-size:14px;color:#333;line-height:1.35}
+.opt.ok .txt,.opt.show .txt{color:#155724;font-weight:600}
+.opt.bad .txt{color:#721c24}
+#finput{padding:16px 18px 20px;display:none;flex-direction:column;align-items:center;gap:10px;border-top:2px solid #eee}
+#finput-hint{font-size:12px;color:#888;text-align:center}
+#fanswer{font-size:20px;padding:12px 14px;border:2px solid #ddd;border-radius:10px;width:100%;text-align:center;background:#fff;color:#222;outline:none;-webkit-appearance:none}
+#fanswer.ok{border-color:#28a745;background:#d4edda;color:#155724}
+#fanswer.bad{border-color:#dc3545;background:#f8d7da;color:#721c24}
+#fcheck{background:#0F6E56;color:#fff;border:none;border-radius:10px;padding:13px;font-size:16px;font-weight:700;width:100%;-webkit-appearance:none;cursor:pointer}
+#frow{padding:10px 14px;display:flex;align-items:flex-start;justify-content:space-between;min-height:48px;border-top:1px solid #eee;gap:8px}
+#fb-wrap{flex:1;display:flex;flex-direction:column;gap:4px}
+#fb{font-size:13px;font-weight:600}
+#fnote{font-size:12px;color:#666;line-height:1.5;display:none;padding-top:2px}
+.fbok{color:#155724}.fbbad{color:#721c24}
+#nxt{background:#0F6E56;color:#fff;border:none;border-radius:8px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;display:none;-webkit-appearance:none;flex-shrink:0;align-self:center}
+#stats{display:flex;border-top:1px solid #eee}
+.st{flex:1;text-align:center;padding:9px 2px;border-right:1px solid #eee}
+.st:last-child{border-right:none}
+.sv{font-size:17px;font-weight:700;color:#333}
+.sl{font-size:10px;color:#aaa;margin-top:2px}
+#level-summary,#done{display:none;flex-direction:column;align-items:center;padding:28px 18px;text-align:center}
+#level-summary h2,#done h2{font-size:22px;font-weight:700;color:#222;margin-bottom:6px}
+#level-summary p,#done p{font-size:13px;color:#777;margin-bottom:18px}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-bottom:20px}
+.dc{background:#f5f5f5;border-radius:10px;padding:12px}
+.dv{font-size:22px;font-weight:700;color:#333}
+.dl{font-size:11px;color:#aaa;margin-top:2px}
+.dbtn{display:block;width:100%;border:none;border-radius:11px;padding:14px;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:8px;-webkit-appearance:none}
+.dbtn:last-child{margin-bottom:0}
+.amber{background:#0F6E56;color:#fff}
+.red{background:#dc3545;color:#fff}
+.green{background:#28a745;color:#fff}
+.lv-badge{font-size:48px;margin-bottom:8px}
+.lv-tag{display:inline-block;background:#0F6E56;color:#fff;font-size:13px;font-weight:700;padding:4px 16px;border-radius:20px;margin-bottom:12px}
+.unlock-msg{font-size:13px;color:#28a745;font-weight:600;margin-bottom:16px;padding:10px 14px;background:#d4edda;border-radius:10px;width:100%}
+#teacher-view{display:none;flex:1;flex-direction:column;background:#f7f7f7}
+#tv-toolbar{background:#fff;border-bottom:1px solid #eee;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+#tv-toolbar h2{font-size:16px;font-weight:700;color:#222}
+#tv-toolbar-right{display:flex;gap:8px}
+.tv-btn{border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;-webkit-appearance:none}
+.tv-btn.amber{background:#0F6E56;color:#fff}
+.tv-btn.green{background:#28a745;color:#fff}
+.tv-btn.gray{background:#eee;color:#555}
+#tv-scroll{flex:1;overflow-y:auto;padding:12px 14px}
+.qcard{background:#fff;border-radius:12px;margin-bottom:12px;overflow:hidden;border:1px solid #e8e8e8}
+.qcard-header{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#f9f9f9;border-bottom:1px solid #eee;cursor:pointer;gap:8px}
+.qcard-num{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.04em;flex-shrink:0}
+.qcard-preview{font-size:13px;color:#555;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qcard-lv{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;background:#E1F5EE;color:#0F6E56;flex-shrink:0}
+.qcard-del{background:#f8d7da;border:none;border-radius:6px;padding:5px 10px;font-size:12px;font-weight:700;color:#721c24;cursor:pointer;flex-shrink:0}
+.qcard-body{padding:12px 14px;display:none;flex-direction:column;gap:10px}
+.qcard-body.open{display:flex}
+.field-label{font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+.field-input{width:100%;padding:9px 11px;border:1.5px solid #e0e0e0;border-radius:8px;font-size:14px;background:#fff;color:#222;outline:none;-webkit-appearance:none;font-family:inherit}
+.field-input:focus{border-color:#0F6E56}
+textarea.field-input{resize:vertical;min-height:60px;line-height:1.4}
+.type-pills{display:flex;gap:6px;flex-wrap:wrap}
+.type-pill{border:1.5px solid #e0e0e0;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:#888;cursor:pointer;background:#fff}
+.type-pill.active{border-color:#0F6E56;background:#E1F5EE;color:#0F6E56}
+.lv-pills{display:flex;gap:6px;flex-wrap:wrap}
+.lv-pill{border:1.5px solid #e0e0e0;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600;color:#888;cursor:pointer;background:#fff}
+.lv-pill.active{border-color:#0F6E56;background:#E1F5EE;color:#0F6E56}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt-wrap{display:flex;flex-direction:column;gap:4px}
+#add-btn{display:block;width:100%;background:#fff;border:2px dashed #0F6E56;border-radius:10px;padding:13px;font-size:14px;font-weight:700;color:#0F6E56;cursor:pointer;text-align:center;margin-top:4px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div id="bar">
+  <div id="prog-wrap"><div id="prog"></div></div>
+  <div id="lv">Level 1</div>
+  <button id="teacher-toggle">✏ Teacher</button>
+</div>
+<div id="quiz-view">
+  <div id="retry-bar">🔁 Retesting cards you missed</div>
+  <div id="stage">
+    <div id="card">
+      <div id="qhead">
+        <div id="badge" class="bsol">loading</div>
+        <div id="qtext">Getting ready…</div>
+        <div id="qsub"></div>
+      </div>
+      <div id="grid">
+        <div class="opt" id="o0"><div class="num">1</div><div class="txt"></div></div>
+        <div class="opt" id="o1"><div class="num">2</div><div class="txt"></div></div>
+        <div class="opt" id="o2"><div class="num">3</div><div class="txt"></div></div>
+        <div class="opt" id="o3"><div class="num">4</div><div class="txt"></div></div>
+      </div>
+      <div id="finput">
+        <div id="finput-hint">Type the formula — use plain numbers (e.g. AgCl, Cu(OH)2, BaSO4)</div>
+        <input id="fanswer" type="text" inputmode="text" placeholder="Your answer…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+        <button id="fcheck">Check ✓</button>
+      </div>
+      <div id="frow">
+        <div id="fb-wrap">
+          <div id="fb"></div>
+          <div id="fnote"></div>
+        </div>
+        <button id="nxt">Next →</button>
+      </div>
+      <div id="stats">
+        <div class="st"><div class="sv" id="sc">0</div><div class="sl">correct</div></div>
+        <div class="st"><div class="sv" id="sr">0</div><div class="sl">retry</div></div>
+        <div class="st"><div class="sv" id="ss">0</div><div class="sl">streak 🔥</div></div>
+        <div class="st"><div class="sv" id="sa">—</div><div class="sl">accuracy</div></div>
+      </div>
+      <div id="level-summary">
+        <div class="lv-badge" id="ls-emoji">⭐</div>
+        <div class="lv-tag" id="ls-tag">Level 1 Complete!</div>
+        <h2 id="ls-title">Nice work!</h2>
+        <div class="dg">
+          <div class="dc"><div class="dv" id="ls-c">0</div><div class="dl">correct</div></div>
+          <div class="dc"><div class="dv" id="ls-w">0</div><div class="dl">wrong</div></div>
+          <div class="dc"><div class="dv" id="ls-acc">—</div><div class="dl">accuracy</div></div>
+          <div class="dc"><div class="dv" id="ls-xp">0</div><div class="dl">XP earned</div></div>
+        </div>
+        <div class="unlock-msg" id="ls-unlock"></div>
+        <button class="dbtn green" id="ls-next">Next Level →</button>
+        <button class="dbtn red" id="ls-retry">Retry this level</button>
+      </div>
+      <div id="done">
+        <div style="font-size:44px;margin-bottom:8px">🏆</div>
+        <h2>All levels complete!</h2>
+        <p id="dsub"></p>
+        <div class="dg">
+          <div class="dc"><div class="dv" id="dc1">0</div><div class="dl">correct</div></div>
+          <div class="dc"><div class="dv" id="dc2">0</div><div class="dl">wrong</div></div>
+          <div class="dc"><div class="dv" id="dc3">—</div><div class="dl">accuracy</div></div>
+          <div class="dc"><div class="dv" id="dc4">0</div><div class="dl">XP earned</div></div>
+        </div>
+        <button class="dbtn amber" id="d-again">Play again from Level 1</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="teacher-view">
+  <div id="tv-toolbar">
+    <h2>✏ Question Editor</h2>
+    <div id="tv-toolbar-right">
+      <button class="tv-btn gray" id="tv-cancel">Cancel</button>
+      <button class="tv-btn green" id="tv-save">Save & Play</button>
+    </div>
+  </div>
+  <div id="tv-scroll">
+    <div id="qlist"></div>
+    <button id="add-btn">+ Add question</button>
+  </div>
+</div>
+<script>
+var LEVEL_INFO=[
+  null,
+  {emoji:"💧",title:"Solubility rules",unlock:"Level 2 unlocked: Predict the precipitate!"},
+  {emoji:"⚗️",title:"Predicting precipitates",unlock:"Level 3 unlocked: Colours & observations!"},
+  {emoji:"🎨",title:"Colours & observations",unlock:"Level 4 unlocked: Write the precipitate formula!"},
+  {emoji:"✍️",title:"Writing precipitate formulas",unlock:"Level 5 unlocked: Mixed challenge!"},
+  {emoji:"🏆",title:"Mixed challenge",unlock:"You've completed all levels!"},
+];
+
+var DEFAULT_DATA=[
+  // ── LEVEL 1: Solubility rules (MCQ) ──
+  {lv:1,t:"sol",q:"Which of these is INSOLUBLE in water?",a:"Silver chloride (AgCl)",x:["Sodium chloride (NaCl)","Potassium nitrate (KNO₃)","Calcium chloride (CaCl₂)"],note:"Most chlorides are soluble, but silver chloride is a key exception — it forms a white precipitate."},
+  {lv:1,t:"sol",q:"Which of these is SOLUBLE in water?",a:"Potassium nitrate (KNO₃)",x:["Barium sulfate (BaSO₄)","Silver chloride (AgCl)","Lead(II) iodide (PbI₂)"],note:"All nitrates are soluble — no exceptions. They make reliable spectator ions."},
+  {lv:1,t:"sol",q:"Which sulfate is INSOLUBLE in water?",a:"Barium sulfate (BaSO₄)",x:["Sodium sulfate (Na₂SO₄)","Magnesium sulfate (MgSO₄)","Potassium sulfate (K₂SO₄)"],note:"Most sulfates are soluble; barium, strontium and lead(II) sulfate are the insoluble exceptions."},
+  {lv:1,t:"sol",q:"Most carbonates are…",a:"Insoluble",x:["Soluble","All soluble — no exceptions","Always slightly soluble"],note:"Most carbonates are insoluble. The exceptions are sodium, potassium and ammonium carbonate."},
+  {lv:1,t:"sol",q:"Which carbonate IS soluble?",a:"Sodium carbonate (Na₂CO₃)",x:["Calcium carbonate (CaCO₃)","Copper(II) carbonate (CuCO₃)","Silver carbonate (Ag₂CO₃)"],note:"Sodium, potassium and ammonium carbonates are the soluble exceptions to the 'carbonates are insoluble' rule."},
+  {lv:1,t:"sol",q:"Which hydroxide is SOLUBLE?",a:"Sodium hydroxide (NaOH)",x:["Copper(II) hydroxide (Cu(OH)₂)","Iron(III) hydroxide (Fe(OH)₃)","Magnesium hydroxide (Mg(OH)₂)"],note:"Most hydroxides are insoluble. Group 1 hydroxides (NaOH, KOH) and Ba(OH)₂ are soluble."},
+  {lv:1,t:"sol",q:"Are all nitrates soluble?",a:"Yes — there are no exceptions",x:["No, only sodium nitrate is","No, silver nitrate is insoluble","Only Group 1 nitrates are"],note:"Every nitrate is soluble. This is why nitrate is such a common spectator ion."},
+  {lv:1,t:"sol",q:"Which iodide is INSOLUBLE?",a:"Lead(II) iodide (PbI₂)",x:["Potassium iodide (KI)","Sodium iodide (NaI)","Magnesium iodide (MgI₂)"],note:"Most iodides are soluble; lead(II) iodide and silver iodide are the exceptions."},
+  {lv:1,t:"sol",q:"Which is INSOLUBLE in water?",a:"Silver bromide (AgBr)",x:["Sodium bromide (NaBr)","Potassium bromide (KBr)","Calcium bromide (CaBr₂)"],note:"Most bromides are soluble, but silver bromide is insoluble (like silver chloride)."},
+  {lv:1,t:"sol",q:"Most phosphates are…",a:"Insoluble",x:["Soluble","All soluble — no exceptions","Always slightly soluble"],note:"Most phosphates are insoluble. The exceptions are sodium, potassium and ammonium phosphate."},
+  {lv:1,t:"sol",q:"What is a precipitate?",a:"An insoluble solid that forms in solution",x:["A gas given off in a reaction","A coloured solution","An ion that doesn't react"],note:"A precipitate is a solid that forms when two solutions are mixed and a new, insoluble compound is made."},
+  {lv:1,t:"sol",q:"When an ionic compound dissolves, it…",a:"Dissociates (splits) into ions",x:["Reacts with the water","Turns into a gas","Breaks down into atoms"],note:"In solution, ionic compounds dissociate into their separate ions, which can then recombine in new ways."},
+  {lv:1,t:"sol",q:"Which carbonate is SOLUBLE?",a:"Ammonium carbonate ((NH₄)₂CO₃)",x:["Copper(II) carbonate (CuCO₃)","Calcium carbonate (CaCO₃)","Iron(II) carbonate (FeCO₃)"],note:"Ammonium, sodium and potassium carbonates are the soluble ones."},
+  {lv:1,t:"sol",q:"Which hydroxide is INSOLUBLE?",a:"Copper(II) hydroxide (Cu(OH)₂)",x:["Sodium hydroxide (NaOH)","Potassium hydroxide (KOH)","Barium hydroxide (Ba(OH)₂)"],note:"Transition-metal hydroxides like copper(II) hydroxide are insoluble and form precipitates."},
+  {lv:1,t:"sol",q:"Which sulfide is SOLUBLE?",a:"Sodium sulfide (Na₂S)",x:["Copper(II) sulfide (CuS)","Lead(II) sulfide (PbS)","Silver sulfide (Ag₂S)"],note:"Most sulfides are insoluble; sodium, potassium and ammonium sulfides are the exceptions."},
+
+  // ── LEVEL 2: Predict the precipitate (MCQ) ──
+  {lv:2,t:"pred",q:"Silver nitrate + sodium chloride →",a:"Silver chloride",x:["Sodium nitrate","No precipitate forms","Silver nitrate"],note:"Swap the ions: Ag⁺ meets Cl⁻ → AgCl (insoluble). Na⁺ and NO₃⁻ stay in solution."},
+  {lv:2,t:"pred",q:"Lead(II) nitrate + potassium iodide →",a:"Lead(II) iodide",x:["Potassium nitrate","No precipitate forms","Lead nitrate"],note:"Pb²⁺ meets I⁻ → PbI₂, an insoluble bright-yellow precipitate."},
+  {lv:2,t:"pred",q:"Barium chloride + sodium sulfate →",a:"Barium sulfate",x:["Sodium chloride","No precipitate forms","Barium chloride"],note:"Ba²⁺ meets SO₄²⁻ → BaSO₄ (insoluble). This is the classic test for sulfate ions."},
+  {lv:2,t:"pred",q:"Copper(II) sulfate + sodium hydroxide →",a:"Copper(II) hydroxide",x:["Sodium sulfate","No precipitate forms","Copper sulfate"],note:"Cu²⁺ meets OH⁻ → Cu(OH)₂, a pale blue precipitate."},
+  {lv:2,t:"pred",q:"Sodium chloride + potassium nitrate →",a:"No precipitate forms",x:["Sodium nitrate","Potassium chloride","Silver chloride"],note:"The possible products (NaNO₃ and KCl) are both soluble, so nothing precipitates."},
+  {lv:2,t:"pred",q:"Silver nitrate + potassium carbonate →",a:"Silver carbonate",x:["Potassium nitrate","No precipitate forms","Silver oxide"],note:"Ag⁺ meets CO₃²⁻ → Ag₂CO₃, an insoluble yellow precipitate."},
+  {lv:2,t:"pred",q:"Iron(III) chloride + sodium hydroxide →",a:"Iron(III) hydroxide",x:["Sodium chloride","No precipitate forms","Iron chloride"],note:"Fe³⁺ meets OH⁻ → Fe(OH)₃, an insoluble brown precipitate."},
+  {lv:2,t:"pred",q:"Calcium nitrate + sodium carbonate →",a:"Calcium carbonate",x:["Sodium nitrate","No precipitate forms","Calcium nitrate"],note:"Ca²⁺ meets CO₃²⁻ → CaCO₃, an insoluble white precipitate."},
+  {lv:2,t:"pred",q:"Magnesium chloride + sodium hydroxide →",a:"Magnesium hydroxide",x:["Sodium chloride","No precipitate forms","Magnesium nitrate"],note:"Mg²⁺ meets OH⁻ → Mg(OH)₂ (insoluble). Na⁺ and Cl⁻ are spectators."},
+  {lv:2,t:"pred",q:"Silver nitrate + sodium bromide →",a:"Silver bromide",x:["Sodium nitrate","No precipitate forms","Silver oxide"],note:"Ag⁺ meets Br⁻ → AgBr, an insoluble cream-coloured precipitate."},
+  {lv:2,t:"pred",q:"Lead(II) nitrate + sodium sulfate →",a:"Lead(II) sulfate",x:["Sodium nitrate","No precipitate forms","Lead nitrate"],note:"Pb²⁺ meets SO₄²⁻ → PbSO₄, one of the insoluble sulfate exceptions."},
+  {lv:2,t:"pred",q:"Sodium sulfate + potassium chloride →",a:"No precipitate forms",x:["Sodium chloride","Potassium sulfate","Barium sulfate"],note:"Both possible products (NaCl and K₂SO₄) are soluble, so no precipitate forms."},
+  {lv:2,t:"pred",q:"Copper(II) sulfate + barium chloride →",a:"Barium sulfate",x:["Copper(II) chloride","No precipitate forms","Copper sulfate"],note:"Ba²⁺ meets SO₄²⁻ → BaSO₄ (insoluble). The other product, CuCl₂, is soluble."},
+
+  // ── LEVEL 3: Colours & observations (MCQ) ──
+  {lv:3,t:"col",q:"What colour is a copper(II) sulfate solution?",a:"Blue",x:["Colourless","Pale green","Yellow"],note:"The Cu²⁺ ion makes its solutions blue."},
+  {lv:3,t:"col",q:"What colour is an iron(II) sulfate solution?",a:"Pale green",x:["Blue","Pale brown","Colourless"],note:"The Fe²⁺ ion gives a pale green solution. (Fe³⁺ is pale brown.)"},
+  {lv:3,t:"col",q:"What colour is an iron(III) chloride solution?",a:"Pale brown / yellow",x:["Pale green","Blue","Colourless"],note:"The Fe³⁺ ion gives a pale brown (yellowish) solution."},
+  {lv:3,t:"col",q:"What colour is a sodium chloride solution?",a:"Colourless",x:["White","Blue","Yellow"],note:"Sodium and chloride ions are not coloured, so the solution is clear and colourless."},
+  {lv:3,t:"col",q:"What colour is the lead(II) iodide precipitate?",a:"Yellow",x:["White","Black","Green"],note:"Lead(II) iodide is a striking bright-yellow solid."},
+  {lv:3,t:"col",q:"What colour is the silver chloride precipitate?",a:"White",x:["Yellow","Black","Blue"],note:"No coloured ion is present, so the precipitate is white."},
+  {lv:3,t:"col",q:"What colour is the silver iodide precipitate?",a:"Pale yellow",x:["White","Brown","Black"],note:"Silver iodide is a pale yellow precipitate — compare with white silver chloride."},
+  {lv:3,t:"col",q:"What colour is solid copper(II) carbonate?",a:"Green",x:["White","Blue","Black"],note:"Copper(II) carbonate is a green solid."},
+  {lv:3,t:"col",q:"What colour is solid copper(II) oxide?",a:"Black",x:["Green","White","Blue"],note:"Copper(II) oxide is black, even though copper(II) carbonate and chloride are green."},
+  {lv:3,t:"col",q:"What colour is solid silver oxide?",a:"Brown",x:["White","Black","Yellow"],note:"When Ag⁺ meets OH⁻ it forms insoluble silver oxide (Ag₂O), which is brown."},
+  {lv:3,t:"col",q:"What colour is the lead(II) sulfide solid?",a:"Grey / black",x:["White","Yellow","Green"],note:"Lead(II) sulfide is a dark grey/black solid."},
+  {lv:3,t:"col",q:"A solution containing MnO₄⁻ (manganate) is…",a:"Purple",x:["Orange","Yellow","Pale green"],note:"The manganate(VII) ion gives an intense purple colour."},
+  {lv:3,t:"col",q:"A solution containing Cr₂O₇²⁻ (dichromate) is…",a:"Orange",x:["Yellow","Purple","Green"],note:"Dichromate is orange; chromate (CrO₄²⁻) is yellow."},
+  {lv:3,t:"col",q:"A solution containing CrO₄²⁻ (chromate) is…",a:"Yellow",x:["Orange","Purple","Blue"],note:"Chromate is yellow; dichromate (Cr₂O₇²⁻) is orange."},
+  {lv:3,t:"col",q:"What colour is a nickel(II) (Ni²⁺) solution?",a:"Green",x:["Blue","Pink","Colourless"],note:"The Ni²⁺ ion gives a green solution."},
+  {lv:3,t:"col",q:"What colour is a cobalt (Co²⁺) solution?",a:"Pink",x:["Blue","Green","Colourless"],note:"The Co²⁺ ion gives a pink solution."},
+
+  // ── LEVEL 4: Write the precipitate formula (free text) ──
+  {lv:4,t:"form",q:"Silver nitrate + sodium chloride — formula of the precipitate?",a:"AgCl",note:"Ag⁺ + Cl⁻ → AgCl. Both charges are 1, so one of each."},
+  {lv:4,t:"form",q:"Lead(II) nitrate + potassium iodide — precipitate?",a:"PbI2",note:"Pb²⁺ + 2 I⁻ → PbI₂. Two iodides balance the +2 lead."},
+  {lv:4,t:"form",q:"Barium chloride + sodium sulfate — precipitate?",a:"BaSO4",note:"Ba²⁺ + SO₄²⁻ → BaSO₄. Both charges are 2, so one of each."},
+  {lv:4,t:"form",q:"Copper(II) sulfate + sodium hydroxide — precipitate?",a:"Cu(OH)2",note:"Cu²⁺ + 2 OH⁻ → Cu(OH)₂. Brackets are needed for two hydroxide groups."},
+  {lv:4,t:"form",q:"Iron(III) chloride + sodium hydroxide — precipitate?",a:"Fe(OH)3",note:"Fe³⁺ + 3 OH⁻ → Fe(OH)₃. Three hydroxides balance the +3 iron."},
+  {lv:4,t:"form",q:"Calcium nitrate + sodium carbonate — precipitate?",a:"CaCO3",note:"Ca²⁺ + CO₃²⁻ → CaCO₃. Both charges are 2."},
+  {lv:4,t:"form",q:"Silver nitrate + potassium carbonate — precipitate?",a:"Ag2CO3",note:"2 Ag⁺ + CO₃²⁻ → Ag₂CO₃. Two silvers balance the -2 carbonate."},
+  {lv:4,t:"form",q:"Magnesium chloride + sodium hydroxide — precipitate?",a:"Mg(OH)2",note:"Mg²⁺ + 2 OH⁻ → Mg(OH)₂. Brackets required."},
+  {lv:4,t:"form",q:"Lead(II) nitrate + sodium sulfate — precipitate?",a:"PbSO4",note:"Pb²⁺ + SO₄²⁻ → PbSO₄. Both charges are 2."},
+  {lv:4,t:"form",q:"Silver nitrate + sodium bromide — precipitate?",a:"AgBr",note:"Ag⁺ + Br⁻ → AgBr. Both charges are 1."},
+  {lv:4,t:"form",q:"Barium nitrate + sodium sulfate — precipitate?",a:"BaSO4",note:"Ba²⁺ + SO₄²⁻ → BaSO₄. The nitrate and sodium ions are spectators."},
+  {lv:4,t:"form",q:"Copper(II) chloride + sodium hydroxide — precipitate?",a:"Cu(OH)2",note:"Cu²⁺ + 2 OH⁻ → Cu(OH)₂. Same precipitate as from copper(II) sulfate."},
+  {lv:4,t:"form",q:"Iron(II) sulfate + sodium hydroxide — precipitate?",a:"Fe(OH)2",note:"Fe²⁺ + 2 OH⁻ → Fe(OH)₂. Iron(II) needs only two hydroxides."},
+  {lv:4,t:"form",q:"Silver nitrate + potassium iodide — precipitate?",a:"AgI",note:"Ag⁺ + I⁻ → AgI, a pale yellow precipitate."},
+
+  // ── LEVEL 5: Mixed challenge ──
+  {lv:5,t:"chal",q:"Net ionic equation for silver nitrate + sodium chloride?",a:"Ag⁺(aq) + Cl⁻(aq) → AgCl(s)",x:["Na⁺(aq) + NO₃⁻(aq) → NaNO₃(s)","AgNO₃ + NaCl → AgCl + NaNO₃","Ag⁺(aq) + NO₃⁻(aq) → AgNO₃(s)"],note:"Only the ions that form the solid are shown. Na⁺ and NO₃⁻ are spectators and are left out."},
+  {lv:5,t:"chal",q:"When Pb(NO₃)₂ reacts with KI, the spectator ions are…",a:"K⁺ and NO₃⁻",x:["Pb²⁺ and I⁻","Pb²⁺ and NO₃⁻","K⁺ and I⁻"],note:"Pb²⁺ and I⁻ form the precipitate (PbI₂); K⁺ and NO₃⁻ stay aqueous, so they are spectators."},
+  {lv:5,t:"chal",q:"In BaCl₂ + Na₂SO₄ → BaSO₄ + 2NaCl, the spectators are…",a:"Na⁺ and Cl⁻",x:["Ba²⁺ and SO₄²⁻","Ba²⁺ and Cl⁻","Na⁺ and SO₄²⁻"],note:"Ba²⁺ and SO₄²⁻ form the precipitate; Na⁺ and Cl⁻ are unchanged spectators."},
+  {lv:5,t:"form",q:"Barium nitrate + sodium carbonate — formula of the precipitate?",a:"BaCO3",note:"Ba²⁺ + CO₃²⁻ → BaCO₃. Both charges are 2."},
+  {lv:5,t:"chal",q:"Correctly balanced equation for lead(II) nitrate + potassium iodide?",a:"Pb(NO₃)₂ + 2KI → PbI₂ + 2KNO₃",x:["Pb(NO₃)₂ + KI → PbI₂ + KNO₃","PbNO₃ + KI → PbI + KNO₃","Pb(NO₃)₂ + 2KI → PbI₂ + KNO₃"],note:"Two KI are needed to supply two iodide ions, which also makes two KNO₃ on the right."},
+  {lv:5,t:"chal",q:"Net ionic equation for copper(II) sulfate + sodium hydroxide?",a:"Cu²⁺(aq) + 2OH⁻(aq) → Cu(OH)₂(s)",x:["Na⁺(aq) + SO₄²⁻(aq) → Na₂SO₄(s)","Cu²⁺(aq) + OH⁻(aq) → CuOH(s)","Cu²⁺ + SO₄²⁻ → CuSO₄"],note:"Cu²⁺ joins with two OH⁻ to form the solid. Na⁺ and SO₄²⁻ are spectators."},
+  {lv:5,t:"form",q:"Iron(III) nitrate + sodium hydroxide — formula of the precipitate?",a:"Fe(OH)3",note:"Fe³⁺ + 3 OH⁻ → Fe(OH)₃, a brown precipitate."},
+  {lv:5,t:"chal",q:"Why can spectator ions be left out of an ionic equation?",a:"They are aqueous and unchanged on both sides",x:["They turn into a solid","They evaporate as a gas","They are always sodium ions"],note:"Spectator ions appear as the same aqueous ions on both sides, so they take no real part in the reaction."},
+  {lv:5,t:"chal",q:"Adding barium chloride to a solution gives a white precipitate. The solution probably contains…",a:"Sulfate ions (SO₄²⁻)",x:["Nitrate ions (NO₃⁻)","Chloride ions (Cl⁻)","Sodium ions (Na⁺)"],note:"Barium chloride is used to test for sulfate ions — a white BaSO₄ precipitate confirms them."},
+  {lv:5,t:"chal",q:"Adding silver nitrate gives a yellow precipitate. The halide present is…",a:"Iodide (I⁻)",x:["Chloride (Cl⁻)","Bromide (Br⁻)","Fluoride (F⁻)"],note:"With silver nitrate: chloride → white, bromide → cream, iodide → yellow."},
+  {lv:5,t:"form",q:"Silver nitrate + sodium phosphate — formula of the precipitate?",a:"Ag3PO4",note:"3 Ag⁺ + PO₄³⁻ → Ag₃PO₄. Three silvers balance the -3 phosphate."},
+  {lv:5,t:"chal",q:"Which pair of solutions produces NO precipitate?",a:"Sodium chloride + potassium nitrate",x:["Silver nitrate + sodium chloride","Barium chloride + sodium sulfate","Lead(II) nitrate + potassium iodide"],note:"NaNO₃ and KCl are both soluble, so no solid forms. The other pairs all give precipitates."},
+];
+
+var DATA=DEFAULT_DATA.map(function(d){return JSON.parse(JSON.stringify(d));});
+var currentLevel=1,MAX_LEVEL=5;
+var deck=[],weak=[],cur=null,answered=false;
+var C=0,W=0,streak=0,lvXP=0;
+var totalC=0,totalW=0,totalXP=0;
+
+function shuf(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function cardsForLevel(lv){return DATA.filter(function(d){return d.lv===lv;});}
+
+function startLevel(lv){
+  currentLevel=lv;deck=shuf(cardsForLevel(lv).slice());weak=[];
+  C=0;W=0;streak=0;lvXP=0;
+  hideAll();
+  document.getElementById("qhead").style.display="block";
+  document.getElementById("grid").style.display="grid";
+  document.getElementById("frow").style.display="flex";
+  document.getElementById("stats").style.display="flex";
+  document.getElementById("retry-bar").style.display="none";
+  document.getElementById("finput").style.display="none";
+  updateBar();updateStats();next();
+}
+
+function hideAll(){
+  ["qhead","grid","finput","frow","stats","level-summary","done"].forEach(function(id){
+    document.getElementById(id).style.display="none";
+  });
+}
+
+function next(){
+  answered=false;
+  document.getElementById("nxt").style.display="none";
+  document.getElementById("fb").textContent="";
+  document.getElementById("fb").className="";
+  document.getElementById("fnote").style.display="none";
+  if(!deck.length&&!weak.length){showLevelSummary();return;}
+  if(!deck.length){deck=shuf(weak.slice());weak=[];document.getElementById("retry-bar").style.display="block";}
+  cur=deck.shift();updateProg();
+
+  var bmap={sol:"bsol solubility",pred:"bpred predict",col:"bcol observation",form:"bform formula",chal:"bchal challenge"};
+  var bp=(bmap[cur.t]||"bsol solubility").split(" ");
+  var badge=document.getElementById("badge");
+  badge.className=bp[0];badge.textContent=bp.slice(1).join(" ");
+  document.getElementById("qtext").textContent=cur.q;
+
+  var sub={sol:"Use the solubility rules:",pred:"Which solid precipitates out?",col:"What would you observe?",form:"Write the formula:",chal:"Choose the correct answer:"};
+  document.getElementById("qsub").textContent=sub[cur.t]||"";
+  document.getElementById("qhead").style.display="block";
+  document.getElementById("frow").style.display="flex";
+  document.getElementById("stats").style.display="flex";
+
+  if(cur.t==="form"){
+    document.getElementById("grid").style.display="none";
+    document.getElementById("finput").style.display="flex";
+    var fi=document.getElementById("fanswer");
+    fi.value="";fi.className="";fi.disabled=false;
+    document.getElementById("fcheck").disabled=false;
+  } else {
+    document.getElementById("grid").style.display="grid";
+    document.getElementById("finput").style.display="none";
+    var opts=shuf([cur.a,cur.x[0],cur.x[1],cur.x[2]]);
+    for(var i=0;i<4;i++){
+      var el=document.getElementById("o"+i);
+      el.className="opt";
+      el.querySelector(".txt").textContent=opts[i]||"";
+      el.dataset.val=opts[i]||"";
+    }
+    bindOpts(cur.a);
+  }
+}
+
+function showNote(){
+  if(cur.note&&cur.note.trim()){
+    var fn=document.getElementById("fnote");
+    fn.textContent=cur.note;fn.style.display="block";
+  }
+}
+
+function bindOpts(correct){
+  for(var i=0;i<4;i++){
+    (function(el){
+      var newEl=el.cloneNode(true);
+      el.parentNode.replaceChild(newEl,el);
+      function handle(e){if(e.type==="touchend")e.preventDefault();pick(newEl,newEl.dataset.val,correct);}
+      newEl.addEventListener("touchend",handle,{passive:false});
+      newEl.addEventListener("click",handle);
+    })(document.getElementById("o"+i));
+  }
+}
+
+function pick(el,chosen,correct){
+  if(answered)return;answered=true;
+  for(var i=0;i<4;i++){
+    var t=document.getElementById("o"+i);
+    if(t.dataset.val===correct)t.classList.add("show");
+  }
+  var fb=document.getElementById("fb");
+  if(chosen===correct){
+    el.classList.add("ok");el.classList.remove("show");
+    C++;totalC++;streak++;
+    var bonus=streak>=3?5:0;lvXP+=15+bonus;totalXP+=15+bonus;
+    fb.textContent=streak>=3?"✓ "+streak+" streak! +"+(15+bonus)+" XP":"✓ Correct!";
+    fb.className="fbok";
+  } else {
+    el.classList.add("bad");W++;totalW++;streak=0;weak.push(cur);
+    fb.textContent="✗ Answer: "+correct;fb.className="fbbad";
+  }
+  showNote();updateStats();updateBar();
+  document.getElementById("nxt").style.display="block";
+}
+
+function checkFormula(){
+  if(answered)return;
+  var fi=document.getElementById("fanswer");
+  var raw=fi.value.trim();if(!raw)return;
+  answered=true;fi.disabled=true;document.getElementById("fcheck").disabled=true;
+  function norm(s){
+    return s.replace(/[\u2070-\u2079\u00B2\u00B3\u00B9]/g,function(c){
+      return"0123456789"["\u2070\u00B9\u00B2\u00B3\u2074\u2075\u2076\u2077\u2078\u2079".indexOf(c)];
+    }).replace(/\s/g,"");
+  }
+  var ok=norm(raw).toLowerCase()===norm(cur.a).toLowerCase();
+  var fb=document.getElementById("fb");
+  if(ok){
+    fi.className="ok";C++;totalC++;streak++;lvXP+=20;totalXP+=20;
+    fb.textContent="✓ Correct!";fb.className="fbok";
+  } else {
+    fi.className="bad";W++;totalW++;streak=0;weak.push(cur);
+    fb.textContent="✗ Answer: "+cur.a;fb.className="fbbad";
+  }
+  showNote();updateStats();updateBar();
+  document.getElementById("nxt").style.display="block";
+}
+
+function updateBar(){
+  document.getElementById("lv").textContent="Level "+currentLevel+" / "+MAX_LEVEL;
+}
+function updateStats(){
+  document.getElementById("sc").textContent=C;
+  document.getElementById("sr").textContent=weak.length;
+  document.getElementById("ss").textContent=streak;
+  var tot=C+W;document.getElementById("sa").textContent=tot?Math.round(C/tot*100)+"%":"—";
+}
+function updateProg(){
+  var total=C+W+deck.length+weak.length+1;
+  document.getElementById("prog").style.width=Math.round((C+W)/total*100)+"%";
+}
+
+function showLevelSummary(){
+  hideAll();
+  document.getElementById("retry-bar").style.display="none";
+  var info=LEVEL_INFO[currentLevel];
+  var tot=C+W;
+  document.getElementById("ls-emoji").textContent=info.emoji;
+  document.getElementById("ls-tag").textContent="Level "+currentLevel+" Complete!";
+  document.getElementById("ls-title").textContent=info.title;
+  document.getElementById("ls-c").textContent=C;
+  document.getElementById("ls-w").textContent=W;
+  document.getElementById("ls-acc").textContent=tot?Math.round(C/tot*100)+"%":"—";
+  document.getElementById("ls-xp").textContent=lvXP;
+  document.getElementById("ls-unlock").textContent=info.unlock;
+  document.getElementById("ls-next").textContent=currentLevel>=MAX_LEVEL?"See final results 🏆":"Start Level "+(currentLevel+1)+" →";
+  document.getElementById("prog").style.width="100%";
+  document.getElementById("level-summary").style.display="flex";
+}
+
+function showFinalDone(){
+  hideAll();
+  document.getElementById("done").style.display="flex";
+  var tot=totalC+totalW;
+  document.getElementById("dc1").textContent=totalC;
+  document.getElementById("dc2").textContent=totalW;
+  document.getElementById("dc3").textContent=tot?Math.round(totalC/tot*100)+"%":"—";
+  document.getElementById("dc4").textContent=totalXP;
+  document.getElementById("dsub").textContent="All "+MAX_LEVEL+" levels cleared!";
+  document.getElementById("prog").style.width="100%";
+}
+
+wire("nxt",next);
+wire("fcheck",checkFormula);
+wire("ls-next",function(){currentLevel>=MAX_LEVEL?showFinalDone():startLevel(currentLevel+1);});
+wire("ls-retry",function(){startLevel(currentLevel);});
+wire("d-again",function(){totalC=0;totalW=0;totalXP=0;startLevel(1);});
+document.getElementById("fanswer").addEventListener("keydown",function(e){if(e.key==="Enter")checkFormula();});
+
+wire("teacher-toggle",function(){
+  var tv=document.getElementById("teacher-view");
+  if(tv.style.display==="flex"){showQuiz();}else{showTeacher();}
+});
+function showQuiz(){
+  document.getElementById("quiz-view").style.display="flex";
+  document.getElementById("teacher-view").style.display="none";
+}
+function showTeacher(){
+  document.getElementById("quiz-view").style.display="none";
+  document.getElementById("teacher-view").style.display="flex";
+  renderEditor();
+}
+wire("tv-save",function(){DATA=DEFAULT_DATA.map(function(d){return JSON.parse(JSON.stringify(d));});showQuiz();totalC=0;totalW=0;totalXP=0;startLevel(1);});
+wire("tv-cancel",showQuiz);
+
+var TYPES=["sol","pred","col","form","chal"];
+var TYPE_LABELS={"sol":"Solubility (MCQ)","pred":"Predict (MCQ)","col":"Colour (MCQ)","form":"Write formula","chal":"Challenge (MCQ)"};
+
+function renderEditor(){
+  var list=document.getElementById("qlist");list.innerHTML="";
+  DATA.forEach(function(d,i){renderCard(d,i,list);});
+}
+function renderCard(d,i,list){
+  var wrap=document.createElement("div");wrap.className="qcard";
+  var hdr=document.createElement("div");hdr.className="qcard-header";
+  hdr.innerHTML='<span class="qcard-num">Q'+(i+1)+'</span><span class="qcard-preview">'+escHtml(d.q)+'</span><span class="qcard-lv">Lv '+d.lv+'</span><button class="qcard-del">Delete</button>';
+  wrap.appendChild(hdr);
+  var body=document.createElement("div");body.className="qcard-body";
+  var lb=document.createElement("div");lb.innerHTML='<div class="field-label">Level</div>';
+  var lps=document.createElement("div");lps.className="lv-pills";
+  [1,2,3,4,5].forEach(function(n){
+    var p=document.createElement("div");p.className="lv-pill"+(d.lv===n?" active":"");
+    p.textContent="Level "+n;
+    p.addEventListener("click",function(){d.lv=n;lps.querySelectorAll(".lv-pill").forEach(function(x){x.classList.remove("active");});p.classList.add("active");hdr.querySelector(".qcard-lv").textContent="Lv "+n;});
+    lps.appendChild(p);
+  });
+  lb.appendChild(lps);body.appendChild(lb);
+  var tb=document.createElement("div");tb.innerHTML='<div class="field-label">Type</div>';
+  var tps=document.createElement("div");tps.className="type-pills";
+  TYPES.forEach(function(tp){
+    var p=document.createElement("div");p.className="type-pill"+(d.t===tp?" active":"");
+    p.textContent=TYPE_LABELS[tp];
+    p.addEventListener("click",function(){d.t=tp;tps.querySelectorAll(".type-pill").forEach(function(x){x.classList.remove("active");});p.classList.add("active");renderEditor();});
+    tps.appendChild(p);
+  });
+  tb.appendChild(tps);body.appendChild(tb);
+  body.appendChild(makeField("Question / prompt",d.q,function(v){d.q=v;hdr.querySelector(".qcard-preview").textContent=v;}));
+  body.appendChild(makeField("Correct answer",d.a,function(v){d.a=v;}));
+  if(d.t!=="form"){
+    var ob=document.createElement("div");ob.innerHTML='<div class="field-label" style="margin-bottom:6px">Wrong options (3)</div>';
+    var og=document.createElement("div");og.className="opts-grid";
+    for(var j=0;j<3;j++){(function(j){
+      var ow=document.createElement("div");ow.className="opt-wrap";
+      var lbl=document.createElement("div");lbl.className="field-label";lbl.textContent="Option "+(j+1);
+      var inp=document.createElement("input");inp.className="field-input";inp.type="text";inp.value=d.x&&d.x[j]||"";
+      inp.addEventListener("input",function(){if(!d.x)d.x=[];d.x[j]=inp.value;});
+      ow.appendChild(lbl);ow.appendChild(inp);og.appendChild(ow);
+    })(j);}
+    ob.appendChild(og);body.appendChild(ob);
+  }
+  body.appendChild(makeTextarea("Explanation note",d.note||"",function(v){d.note=v;}));
+  wrap.appendChild(body);
+  hdr.addEventListener("click",function(e){if(e.target.classList.contains("qcard-del"))return;body.classList.toggle("open");});
+  hdr.querySelector(".qcard-del").addEventListener("click",function(e){e.stopPropagation();if(confirm("Delete this question?")){DATA.splice(i,1);renderEditor();}});
+  list.appendChild(wrap);
+}
+function makeField(label,val,onChange){
+  var w=document.createElement("div");
+  var l=document.createElement("div");l.className="field-label";l.textContent=label;
+  var inp=document.createElement("input");inp.className="field-input";inp.type="text";inp.value=val;
+  inp.addEventListener("input",function(){onChange(inp.value);});
+  w.appendChild(l);w.appendChild(inp);return w;
+}
+function makeTextarea(label,val,onChange){
+  var w=document.createElement("div");
+  var l=document.createElement("div");l.className="field-label";l.textContent=label;
+  var ta=document.createElement("textarea");ta.className="field-input";ta.value=val;ta.rows=3;
+  ta.addEventListener("input",function(){onChange(ta.value);});
+  w.appendChild(l);w.appendChild(ta);return w;
+}
+wire("add-btn",function(){
+  DATA.push({lv:1,t:"sol",q:"New question",a:"Correct answer",x:["Wrong 1","Wrong 2","Wrong 3"],note:""});
+  renderEditor();
+  var cards=document.querySelectorAll(".qcard-body");
+  if(cards.length)cards[cards.length-1].classList.add("open");
+  document.getElementById("tv-scroll").scrollTop=999999;
+});
+function escHtml(s){return(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function wire(id,fn){
+  var el=document.getElementById(id);if(!el)return;
+  el.addEventListener("touchend",function(e){e.preventDefault();fn();},{passive:false});
+  el.addEventListener("click",fn);
+}
+startLevel(1);
+</script>
+</body>
+</html>
